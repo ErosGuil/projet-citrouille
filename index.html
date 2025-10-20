@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJET CITROUILLE - ACCÈS RESTREINT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Écran de connexion */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a0a00 0%, #0a0a0a 100%);
+            position: relative;
+        }
+        
+        .pumpkin-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 300px;
+            opacity: 0.1;
+            z-index: 0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.1; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.2; transform: translate(-50%, -50%) scale(1.05); }
+        }
+        
+        .login-box {
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #ff6600;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(255, 102, 0, 0.5);
+            z-index: 1;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .login-box h1 {
+            color: #ff6600;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-shadow: 0 0 20px #ff6600;
+        }
+        
+        .login-box .subtitle {
+            color: #f00;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+        
+        .warning {
+            background: rgba(255, 0, 0, 0.2);
+            border-left: 4px solid #f00;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #f00;
+            font-size: 13px;
+        }
+        
+        input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff6600;
+            color: #ff6600;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        input[type="password"]::placeholder {
+            color: rgba(255, 102, 0, 0.4);
+            letter-spacing: normal;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #ff6600;
+            color: #000;
+            border: none;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #ff8800;
+            box-shadow: 0 0 30px rgba(255, 102, 0, 0.8);
+        }
+        
+        .error-msg {
+            color: #f00;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        
+        /* Animation d'activation */
+        .activation-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #000;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        
+        .matrix-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .activation-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #0f0;
+        }
+        
+        .pumpkin-flash {
+            font-size: 200px;
+            animation: flash 0.5s infinite;
+            margin: 20px;
+        }
+        
+        @keyframes flash {
+            0%, 100% { opacity: 1; color: #ff6600; }
+            50% { opacity: 0.3; color: #ff0000; }
+        }
+        
+        .activation-text {
+            font-size: 32px;
+            margin: 20px;
+            text-shadow: 0 0 10px #0f0;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0; }
+        }
+        
+        .progress-bar {
+            width: 80%;
+            height: 30px;
+            border: 2px solid #0f0;
+            margin: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0f0, #ff6600);
+            width: 0%;
+            animation: progress 3s forwards;
+        }
+        
+        @keyframes progress {
+            to { width: 100%; }
+        }
+        
+        /* Terminal principal */
+        .terminal-screen {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .terminal-header {
+            background: linear-gradient(135deg, #1a0a00, #0a0a0a);
+            border: 2px solid #ff6600;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 30px rgba(255, 102, 0, 0.3);
+        }
+        
+        .terminal-header h1 {
+            color: #ff6600;
+            text-shadow: 0 0 10px #ff6600;
+            margin-bottom: 5px;
+        }
+        
+        .terminal-header .status {
+            color: #0f0;
+            font-size: 14px;
+        }
+        
+        .terminal-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .terminal-module {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0f0;
+            border-radius: 5px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .terminal-module:hover {
+            border-color: #ff6600;
+            box-shadow: 0 0 30px rgba(255, 102, 0, 0.4);
+        }
+        
+        .module-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #0f0;
+        }
+        
+        .module-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .module-title {
+            color: #ff6600;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .module-content {
+            color: #0f0;
+        }
+        
+        .file-list {
+            list-style: none;
+        }
+        
+        .file-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0, 255, 0, 0.1);
+            border-left: 3px solid #0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-item:hover {
+            background: rgba(255, 102, 0, 0.2);
+            border-left-color: #ff6600;
+            padding-left: 15px;
+        }
+        
+        .audio-player {
+            width: 100%;
+            margin: 10px 0;
+            filter: sepia(100%) saturate(300%) brightness(70%) hue-rotate(20deg);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: #000;
+            border: 3px solid #ff6600;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 102, 0, 0.5);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #f00;
+            color: #fff;
+            border: none;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 20px;
+            border-radius: 50%;
+        }
+        
+        .modal-content img {
+            width: 100%;
+            height: auto;
+            border: 2px solid #0f0;
+            margin: 10px 0;
+        }
+        
+        .glitch {
+            animation: glitch 0.3s infinite;
+        }
+        
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Écran de connexion -->
+    <div class="login-screen" id="loginScreen">
+        <div class="pumpkin-bg">🎃</div>
+        <div class="login-box">
+            <h1>🎃 PROJET CITROUILLE 🎃</h1>
+            <p class="subtitle">SYSTÈME DE SÉCURITÉ NIVEAU 5</p>
+            
+            <div class="warning">
+                ⚠️ AVERTISSEMENT : Accès restreint au personnel autorisé uniquement.
+                Toute tentative d'intrusion sera enregistrée et signalée.
+            </div>
+            
+            <input type="password" id="passwordInput" placeholder="CODE D'ACCÈS" maxlength="8" autocomplete="off">
+            <button onclick="checkPassword()">ACTIVER LE PROTOCOLE</button>
+            
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+    </div>
+    
+    <!-- Animation d'activation -->
+    <div class="activation-screen" id="activationScreen">
+        <canvas class="matrix-bg" id="matrixCanvas"></canvas>
+        <div class="activation-content">
+            <div class="pumpkin-flash">🎃</div>
+            <div class="activation-text">PROTOCOLE ACTIVÉ</div>
+            <div class="activation-text" style="font-size: 20px;">Initialisation du système...</div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Terminal principal -->
+    <div class="terminal-screen" id="terminalScreen">
+        <div class="terminal-header">
+            <h1>🎃 PROJET CITROUILLE - TERMINAL DE CONTRÔLE 🎃</h1>
+            <p class="status">STATUS: ✓ SYSTÈME OPÉRATIONNEL | DATE: 31/10/2025 | NIVEAU D'ALERTE: ÉLEVÉ</p>
+        </div>
+        
+        <div class="terminal-content">
+            <!-- Module Audio -->
+            <div class="terminal-module">
+                <div class="module-header">
+                    <span class="module-icon">🔊</span>
+                    <span class="module-title">ENREGISTREMENT VOCAL</span>
+                </div>
+                <div class="module-content">
+                    <p style="color: #ff6600; margin-bottom: 10px;">⚠️ MESSAGE DU DR. HALLOWEEN</p>
+                    <audio class="audio-player" controls>
+                        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+                        Votre navigateur ne supporte pas l'audio.
+                    </audio>
+                    <p style="font-size: 12px; margin-top: 10px; color: #f00;">
+                        🎃 Enregistré le 31/10/2025 à 23:47
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Module Dossiers -->
+            <div class="terminal-module">
+                <div class="module-header">
+                    <span class="module-icon">📁</span>
+                    <span class="module-title">DOSSIERS CLASSIFIÉS</span>
+                </div>
+                <div class="module-content">
+                    <ul class="file-list">
+                        <li class="file-item" onclick="openFile('specimen')">
+                            🧪 DOSSIER_SPECIMEN_001.img
+                        </li>
+                        <li class="file-item" onclick="openFile('lab')">
+                            🔬 LABORATOIRE_PHOTOS.img
+                        </li>
+                        <li class="file-item" onclick="openFile('warning')">
+                            ⚠️ AVERTISSEMENT_FINAL.img
+                        </li>
+                        <li class="file-item" onclick="openFile('secret')">
+                            🎃 PROJET_CITROUILLE_PLAN.img
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Module Notes -->
+            <div class="terminal-module">
+                <div class="module-header">
+                    <span class="module-icon">📝</span>
+                    <span class="module-title">NOTES DU LABORATOIRE</span>
+                </div>
+                <div class="module-content">
+                    <p style="color: #ff6600;">JOURNAL DU DR. HALLOWEEN</p>
+                    <p style="margin: 10px 0; line-height: 1.6;">
+                        Jour 31 : L'expérience a dépassé toutes nos attentes... 
+                        ou nos pires cauchemars. Les citrouilles ont développé 
+                        une conscience. Elles grandissent. Elles observent. 
+                        <span class="glitch" style="color: #f00;">ELLES ATTENDENT.</span>
+                    </p>
+                    <p style="color: #f00; font-size: 12px;">
+                        ⚠️ DERNIER CONTACT: 31/10/2025 - 23:59
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Module Avertissement -->
+            <div class="terminal-module" style="border-color: #f00;">
+                <div class="module-header">
+                    <span class="module-icon">⚠️</span>
+                    <span class="module-title" style="color: #f00;">ALERTE CRITIQUE</span>
+                </div>
+                <div class="module-content" style="color: #f00;">
+                    <p class="glitch" style="font-weight: bold; margin-bottom: 10px;">
+                        🎃 CONFINEMENT COMPROMIS 🎃
+                    </p>
+                    <p style="line-height: 1.6;">
+                        PROTOCOLE D'ÉVACUATION ACTIVÉ<br>
+                        TEMPS RESTANT: [INCONNU]<br>
+                        NIVEAU DE DANGER: MAXIMUM<br>
+                        <span style="color: #ff6600;">NE RESTEZ PAS SEUL DANS LE NOIR</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal pour les images -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <h2 style="color: #ff6600; margin-bottom: 20px;" id="modalTitle"></h2>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        const PASSWORD = "CYLINDRE";
+        
+        // Vérification du mot de passe
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value.toUpperCase();
+            const errorMsg = document.getElementById('errorMsg');
+            
+            if (input === PASSWORD) {
+                errorMsg.style.color = '#0f0';
+                errorMsg.textContent = '✓ ACCÈS AUTORISÉ';
+                setTimeout(startActivation, 500);
+            } else {
+                errorMsg.style.color = '#f00';
+                errorMsg.textContent = '✗ CODE INCORRECT - ACCÈS REFUSÉ';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('passwordInput').style.borderColor = '#f00';
+                setTimeout(() => {
+                    document.getElementById('passwordInput').style.borderColor = '#ff6600';
+                    errorMsg.textContent = '';
+                }, 2000);
+            }
+        }
+        
+        // Touche Entrée pour valider
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+        
+        // Animation Matrix
+        function startActivation() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('activationScreen').style.display = 'block';
+            
+            // Effet Matrix
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const columns = Math.floor(canvas.width / 20);
+            const drops = Array(columns).fill(1);
+            
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#0f0';
+                ctx.font = '15px monospace';
+                
+                for (let i = 0; i < drops.length; i++) {
+                    const text = Math.random() > 0.5 ? '1' : '0';
+                    ctx.fillText(text, i * 20, drops[i] * 20);
+                    
+                    if (drops[i] * 20 > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            const matrixInterval = setInterval(drawMatrix, 50);
+            
+            // Passer au terminal après 3 secondes
+            setTimeout(() => {
+                clearInterval(matrixInterval);
+                document.getElementById('activationScreen').style.display = 'none';
+                document.getElementById('terminalScreen').style.display = 'block';
+            }, 3000);
+        }
+        
+        // Ouvrir les fichiers
+        function openFile(type) {
+            const modal = document.getElementById('imageModal');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+            
+            const files = {
+                specimen: {
+                    title: '🧪 DOSSIER SPECIMEN 001',
+                    content: `
+                        <p style="color: #0f0; margin-bottom: 15px;">Classification: TOP SECRET</p>
+                        <img src="https://via.placeholder.com/600x400/000000/ff6600?text=SPECIMEN+CITROUILLE" alt="Specimen">
+                        <p style="color: #ff6600; margin-top: 15px;">Sujet: Citrouille génétiquement modifiée</p>
+                        <p style="color: #0f0;">Statut: <span style="color: #f00;">CONFINEMENT ROMPU</span></p>
+                    `
+                },
+                lab: {
+                    title: '🔬 LABORATOIRE - DERNIÈRES PHOTOS',
+                    content: `
+                        <p style="color: #0f0; margin-bottom: 15px;">Horodatage: 31/10/2025 23:42</p>
+                        <img src="https://via.placeholder.com/600x400/000000/00ff00?text=LABORATOIRE+VIDE" alt="Lab">
+                        <p style="color: #f00; margin-top: 15px;">⚠️ Aucun personnel détecté dans le laboratoire</p>
+                    `
+                },
+                warning: {
+                    title: '⚠️ AVERTISSEMENT FINAL',
+                    content: `
+                        <div style="background: rgba(255,0,0,0.2); padding: 20px; border: 2px solid #f00;">
+                            <p style="color: #f00; font-size: 20px; font-weight: bold;">ÉVACUEZ IMMÉDIATEMENT</p>
+                            <img src="https://via.placeholder.com/600x300/000000/ff0000?text=DANGER" alt="Warning">
+                            <p style="color: #ff6600; margin-top: 15px;">Les citrouilles ont pris le contrôle du système de confinement.</p>
+                            <p style="color: #f00;">IL EST TROP TARD POUR NOUS.</p>
+                        </div>
+                    `
+                },
+                secret: {
+                    title: '🎃 PROJET CITROUILLE - PLANS',
+                    content: `
+                        <p style="color: #0f0; margin-bottom: 15px;">Document confidentiel - Dr. Halloween</p>
+                        <img src="https://via.placeholder.com/600x500/000000/ff6600?text=PLANS+SECRETS" alt="Plans">
+                        <p style="color: #ff6600; margin-top: 15px;">Phase 1: Création ✓</p>
+                        <p style="color: #ff6600;">Phase 2: Évolution ✓</p>
+                        <p style="color: #f00;">Phase 3: <span class="glitch">LIBÉRATION ✓</span></p>
+                    `
+                }
+            };
+            
+            title.textContent = files[type].title;
+            content.innerHTML = files[type].content;
+            modal.style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+        
+        // Fermer la modal en cliquant en dehors
+        document.getElementById('imageModal').addEventListener('click', (e) => {
+            if (e.target.id === 'imageModal') closeModal();
+        });
+    </script>
+</body>
+</html>
